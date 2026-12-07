@@ -3,7 +3,7 @@ use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// Marker file written by `mpm init`; identifies the ManimProjects root.
+/// Marker file written by `manimpm init`; identifies the ManimProjects root.
 pub const MARKER: &str = ".mpm";
 /// Default folder name, also searched in cwd when not inside a root.
 pub const DEFAULT_DIR: &str = "ManimProjects";
@@ -47,7 +47,7 @@ pub fn find_root() -> Result<PathBuf> {
     if child.join(MARKER).is_file() {
         return Ok(child);
     }
-    bail!("not inside a ManimProjects folder. Run `mpm init` first.")
+    bail!("not inside a ManimProjects folder. Run `manimpm init` first.")
 }
 
 /// True when the string looks like a git remote rather than a creator name.

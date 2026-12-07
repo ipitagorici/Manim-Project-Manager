@@ -21,13 +21,13 @@ pub fn latex_ok() -> bool {
     have("latex") && have("dvisvgm")
 }
 
-/// `mpm doctor`: report tools, optionally install LaTeX.
+/// `manimpm doctor`: report tools, optionally install LaTeX.
 pub fn doctor(fix: bool, yes: bool, dry_run: bool) -> Result<()> {
     // (name, ok, needed for)
     let checks = [
         ("uv", have("uv"), "everything"),
-        ("git", have("git"), "mpm clone <link>"),
-        ("gh", have("gh"), "mpm clone <creator> <repo>"),
+        ("git", have("git"), "manimpm clone <link>"),
+        ("gh", have("gh"), "manimpm clone <creator> <repo>"),
         ("latex", have("latex"), "Tex / MathTex in manim"),
         ("dvisvgm", have("dvisvgm"), "Tex / MathTex in manim"),
     ];
@@ -38,13 +38,13 @@ pub fn doctor(fix: bool, yes: bool, dry_run: bool) -> Result<()> {
         return Ok(());
     }
     if !fix {
-        println!("\nLaTeX missing. Run `mpm doctor --fix` to install it.");
+        println!("\nLaTeX missing. Run `manimpm doctor --fix` to install it.");
         return Ok(());
     }
     install_latex(yes, dry_run)
 }
 
-/// Called at the end of `mpm init`: never fails, only suggests/offers.
+/// Called at the end of `manimpm init`: never fails, only suggests/offers.
 pub fn offer_latex() {
     if latex_ok() {
         return;
@@ -56,10 +56,10 @@ pub fn offer_latex() {
                 eprintln!("warning: {e:#}");
             }
         } else {
-            println!("Skipped. Later: `mpm doctor --fix`");
+            println!("Skipped. Later: `manimpm doctor --fix`");
         }
     } else {
-        println!("Install with: `mpm doctor --fix`");
+        println!("Install with: `manimpm doctor --fix`");
     }
 }
 
@@ -191,7 +191,7 @@ pub fn install_latex(yes: bool, dry_run: bool) -> Result<()> {
     } else {
         println!(
             "\nInstalled, but `latex`/`dvisvgm` not visible yet. \
-             Close this terminal, open a new one (PATH refresh), then run `mpm doctor`."
+             Close this terminal, open a new one (PATH refresh), then run `manimpm doctor`."
         );
     }
     Ok(())

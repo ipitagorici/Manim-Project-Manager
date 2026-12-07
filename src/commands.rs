@@ -46,7 +46,7 @@ pub fn init(path: &str, python: &str) -> Result<()> {
     run("uv", &["add", "manim", &format!("./{MOBJECTS_DIR}")], root)?;
 
     println!(
-        "\nDone. Next:\n  cd {}\n  mpm clone <creator> <repo>",
+        "\nDone. Next:\n  cd {}\n  manimpm clone <creator> <repo>",
         root.display()
     );
     crate::doctor::offer_latex();
@@ -91,7 +91,7 @@ pub fn clone(target: &str, repo: Option<&str>) -> Result<()> {
         (false, None) if target.matches('/').count() == 1 => {
             run("gh", &["repo", "clone", target], &root)?
         }
-        (false, None) => bail!("usage: mpm clone <creator> <repo>  |  mpm clone <link>"),
+        (false, None) => bail!("usage: manimpm clone <creator> <repo>  |  manimpm clone <link>"),
     }
     warn_python_files(&root)
 }
@@ -204,7 +204,7 @@ pub fn list() -> Result<()> {
         .collect();
     names.sort();
     if names.is_empty() {
-        println!("No repos in {}. Use `mpm clone`.", root.display());
+        println!("No repos in {}. Use `manimpm clone`.", root.display());
     }
     for n in names {
         println!("{n}");

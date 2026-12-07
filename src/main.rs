@@ -6,7 +6,7 @@ use clap::{Parser, Subcommand};
 
 /// ManimProjects manager. Thin wrapper over `uv`, `git` and `gh`.
 #[derive(Parser)]
-#[command(name = "mpm", version, about)]
+#[command(name = "manimpm", version, about)]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -52,7 +52,7 @@ enum Command {
     Upgrade { packages: Vec<String> },
     /// Sync venv with pyproject/lock
     Sync,
-    /// Run any uv command inside ManimProjects, e.g. `mpm uv pip list`
+    /// Run any uv command inside ManimProjects, e.g. `manimpm uv pip list`
     #[command(trailing_var_arg = true, allow_hyphen_values = true)]
     Uv {
         #[arg(required = true)]
