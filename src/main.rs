@@ -95,7 +95,7 @@ enum Command {
         #[arg(allow_hyphen_values = true)]
         args: Vec<String>,
     },
-    /// List rendered videos of a repo (exports/) and open them with the default player
+    /// List rendered videos of a repo (exports/) and play them in one window
     Show {
         /// Only videos whose path contains this text
         filter: Option<String>,
@@ -105,7 +105,13 @@ enum Command {
         /// Only list, do not open
         #[arg(long)]
         list: bool,
-        /// Open many videos without asking
+        /// One window per video instead of one playlist
+        #[arg(long)]
+        separate: bool,
+        /// Player program to use, gets all videos as arguments (e.g. VLC path)
+        #[arg(long, value_name = "PROGRAM")]
+        player: Option<String>,
+        /// With --separate: open many windows without asking
         #[arg(long, short)]
         yes: bool,
     },
@@ -147,9 +153,14 @@ fn run() -> anyhow::Result<()> {
         }
         Command::Fix { repo, dry_run, force } => repo::fix(repo.as_deref(), dry_run, force),
         Command::Render { repo, args } => animations::render(repo.as_deref(), &args),
-        Command::Show { filter, repo, list, yes } => {
-            animations::show(repo.as_deref(), filter.as_deref(), list, yes)
-        }
+        Command::Show { filter, repo, list, separate, player, yes } => animations::show(
+            repo.as_deref(),
+            filter.as_deref(),
+            list,
+            separate,
+            player.as_deref(),
+            yes,
+        ),
         Command::List => commands::list(),
         Command::Doctor { fix, yes, dry_run } => doctor::doctor(fix, yes, dry_run),
     }

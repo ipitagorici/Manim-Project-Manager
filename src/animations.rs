@@ -32,8 +32,16 @@ pub fn render(repo: Option<&str>, args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// `manimpm show`: list rendered videos in exports/ and open them with the default player.
-pub fn show(repo: Option<&str>, filter: Option<&str>, list_only: bool, yes: bool) -> Result<()> {
+/// `manimpm show`: list rendered videos in exports/ and play them in ONE player window
+/// (playlist), or with `separate` open each in its own window.
+pub fn show(
+    repo: Option<&str>,
+    filter: Option<&str>,
+    list_only: bool,
+    separate: bool,
+    player: Option<&str>,
+    yes: bool,
+) -> Result<()> {
     let root = find_root()?;
     let dir = resolve_repo(&root, repo)?;
     let exports = dir.join("exports");
@@ -61,19 +69,48 @@ pub fn show(repo: Option<&str>, filter: Option<&str>, list_only: bool, yes: bool
         return Ok(());
     }
 
-    if files.len() > OPEN_LIMIT && !yes {
-        if !io::stdin().is_terminal() {
-            bail!("{} videos: pass --yes to open them all, or a filter", files.len());
-        }
-        if !confirm(&format!("Open all {} videos?", files.len())) {
-            println!("Aborted. Narrow down with a filter: `manimpm show <text>`");
-            return Ok(());
-        }
+    // 1. explicit player: all files as args (VLC, mpv, ... queue them in one window)
+    if let Some(p) = player {
+        Command::new(p)
+            .args(&files)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .with_context(|| format!("cannot start player `{p}`"))?;
+        return Ok(());
     }
+
+    // 2. one window per video (old behaviour)
+    if separate {
+        if files.len() > OPEN_LIMIT && !yes {
+            if !io::stdin().is_terminal() {
+                bail!("{} videos: pass --yes to open them all, or a filter", files.len());
+            }
+            if !confirm(&format!("Open {} separate windows?", files.len())) {
+                println!("Aborted. Narrow down with a filter: `manimpm show <text>`");
+                return Ok(());
+            }
+        }
+        for f in &files {
+            open_default(f)?;
+        }
+        return Ok(());
+    }
+
+    // 3. default: one playlist, opened once by the default player
+    let name = dir.file_name().and_then(|n| n.to_str()).unwrap_or("repo");
+    let playlist = std::env::temp_dir().join(format!("manimpm-{name}.m3u"));
+    let eol = if cfg!(target_os = "windows") { "\r\n" } else { "\n" };
+    let mut text = format!("#EXTM3U{eol}");
     for f in &files {
-        open_default(f)?;
+        text.push_str(&f.to_string_lossy());
+        text.push_str(eol);
     }
-    Ok(())
+    std::fs::write(&playlist, text)
+        .with_context(|| format!("cannot write {}", playlist.display()))?;
+    println!("Playlist: {}", playlist.display());
+    open_default(&playlist)
 }
 
 /// Path relative to exports/, always with `/`.

@@ -37,7 +37,7 @@ cargo install --path .
 | `manimpm new <name> [--github <owner>] [--public] [--template <link\|creator/repo>]` | new repo from the template (default `ipitagorici/manimations-repo-template`) inside ManimProjects: fresh git history, standard applied, initial commit. `--github` also creates the remote (private unless `--public`) with `gh` and pushes |
 | `manimpm fix [repo] [--dry-run] [--force]` | brings an existing repo to the standard (see below) |
 | `manimpm render [--repo <name>] [manimw args]` | runs the repo's `manimw.py` via `uv run` in the shared env. No args = compile everything (`-a`). e.g. `manimpm render src/First.py -q l`. Use `manimpm render -- -h` for manimw help |
-| `manimpm show [filter] [--repo <name>] [--list] [-y]` | lists rendered videos in the repo's `exports/` (`.mp4 .mov .webm .mkv .gif`, sections included) and opens each with the OS default player. `filter` = text in the path. Asks first when more than 5 videos, `-y` skips. Stills (`.png`) are ignored |
+| `manimpm show [filter] [--repo <name>] [--list] [--player <program>] [--separate [-y]]` | lists rendered videos in the repo's `exports/` (`.mp4 .mov .webm .mkv .gif`, sections included) and plays them **in one window**: writes a playlist (`.m3u`) in the temp folder and opens it with the default app. Needs a default app that handles `.m3u` (VLC, MPC-HC, ...). `--player <program>` starts that program with all videos as arguments (e.g. VLC path). `--separate` = one window per video (asks first above 5, `-y` skips). `filter` = text in the path. Stills (`.png`) are ignored |
 | `manimpm python <version>` | `uv python pin`, updates `requires-python`, relocks, resyncs |
 | `manimpm upgrade [pkg]...` | `uv lock --upgrade[-package]` + `uv sync` |
 | `manimpm sync` | `uv sync` |
