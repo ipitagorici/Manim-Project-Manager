@@ -1,3 +1,4 @@
+mod animations;
 mod commands;
 mod doctor;
 mod repo;
@@ -84,6 +85,30 @@ enum Command {
         #[arg(long)]
         force: bool,
     },
+    /// Compile animations with the repo's manimw.py (no args = everything, i.e. `-a`)
+    #[command(trailing_var_arg = true)]
+    Render {
+        /// Repo folder name (default: the repo you are in)
+        #[arg(long)]
+        repo: Option<String>,
+        /// Passed to manimw.py, e.g. `src/First.py -q l`. Put `--` first for `-h`
+        #[arg(allow_hyphen_values = true)]
+        args: Vec<String>,
+    },
+    /// List rendered videos of a repo (exports/) and open them with the default player
+    Show {
+        /// Only videos whose path contains this text
+        filter: Option<String>,
+        /// Repo folder name (default: the repo you are in)
+        #[arg(long)]
+        repo: Option<String>,
+        /// Only list, do not open
+        #[arg(long)]
+        list: bool,
+        /// Open many videos without asking
+        #[arg(long, short)]
+        yes: bool,
+    },
     /// List repos inside ManimProjects
     List,
     /// Check required tools (uv, git, gh, LaTeX); `--fix` installs LaTeX
@@ -121,6 +146,10 @@ fn run() -> anyhow::Result<()> {
             repo::new(&name, template.as_deref(), github.as_deref(), public)
         }
         Command::Fix { repo, dry_run, force } => repo::fix(repo.as_deref(), dry_run, force),
+        Command::Render { repo, args } => animations::render(repo.as_deref(), &args),
+        Command::Show { filter, repo, list, yes } => {
+            animations::show(repo.as_deref(), filter.as_deref(), list, yes)
+        }
         Command::List => commands::list(),
         Command::Doctor { fix, yes, dry_run } => doctor::doctor(fix, yes, dry_run),
     }

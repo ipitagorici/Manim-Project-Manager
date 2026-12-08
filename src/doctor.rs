@@ -197,7 +197,7 @@ pub fn install_latex(yes: bool, dry_run: bool) -> Result<()> {
     Ok(())
 }
 
-fn confirm(q: &str) -> bool {
+pub fn confirm(q: &str) -> bool {
     print!("{q} [y/N] ");
     let _ = io::stdout().flush();
     let mut line = String::new();

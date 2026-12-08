@@ -68,22 +68,7 @@ pub fn new(name: &str, template: Option<&str>, github: Option<&str>, public: boo
 
 pub fn fix(repo: Option<&str>, dry_run: bool, force: bool) -> Result<()> {
     let root = find_root()?;
-    let dir = match repo {
-        Some(r) => {
-            let p = root.join(r);
-            if !p.is_dir() {
-                bail!("`{}` is not a folder", p.display());
-            }
-            p
-        }
-        None => {
-            let cwd = std::env::current_dir()?;
-            cwd.ancestors()
-                .find(|a| a.parent() == Some(root.as_path()))
-                .map(Path::to_path_buf)
-                .context("run this inside a repo, or pass its name: `manimpm fix <repo>`")?
-        }
-    };
+    let dir = resolve_repo(&root, repo)?;
     let dir = dir.canonicalize()?;
     if dir.parent().map(|p| p.canonicalize().ok()) != Some(root.canonicalize().ok()) {
         bail!("`{}` is not directly inside {}", dir.display(), root.display());
@@ -92,6 +77,26 @@ pub fn fix(repo: Option<&str>, dry_run: bool, force: bool) -> Result<()> {
         bail!("`{}` is not a repo", dir.display());
     }
     fix_dir(&root, &dir, dry_run, force)
+}
+
+/// Repo folder from a name (inside ManimProjects) or, if None, the repo containing cwd.
+pub fn resolve_repo(root: &Path, repo: Option<&str>) -> Result<PathBuf> {
+    match repo {
+        Some(r) => {
+            let p = root.join(r);
+            if !p.is_dir() {
+                bail!("`{}` is not a folder", p.display());
+            }
+            Ok(p)
+        }
+        None => {
+            let cwd = std::env::current_dir()?;
+            cwd.ancestors()
+                .find(|a| a.parent() == Some(root))
+                .map(Path::to_path_buf)
+                .context("run this inside a repo, or pass its name with --repo <name>")
+        }
+    }
 }
 
 fn say(dry: bool, msg: &str) {
