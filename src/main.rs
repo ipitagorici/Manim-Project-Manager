@@ -1,5 +1,6 @@
 mod commands;
 mod doctor;
+mod repo;
 mod util;
 
 use clap::{Parser, Subcommand};
@@ -58,6 +59,31 @@ enum Command {
         #[arg(required = true)]
         args: Vec<String>,
     },
+    /// Create a new repo from the template inside ManimProjects
+    New {
+        /// Repo / folder name
+        name: String,
+        /// Template link or `creator/repo` (default: ipitagorici/manimations-repo-template)
+        #[arg(long)]
+        template: Option<String>,
+        /// Also create the GitHub repo under this owner (needs gh) and push
+        #[arg(long, value_name = "OWNER")]
+        github: Option<String>,
+        /// With --github: make the repo public (default private)
+        #[arg(long)]
+        public: bool,
+    },
+    /// Make an existing repo follow the standard (shared venv, assets, manim.cfg)
+    Fix {
+        /// Repo folder name (default: the repo you are in)
+        repo: Option<String>,
+        /// Only show what would change
+        #[arg(long)]
+        dry_run: bool,
+        /// Apply even with uncommitted git changes
+        #[arg(long)]
+        force: bool,
+    },
     /// List repos inside ManimProjects
     List,
     /// Check required tools (uv, git, gh, LaTeX); `--fix` installs LaTeX
@@ -91,6 +117,10 @@ fn run() -> anyhow::Result<()> {
         Command::Upgrade { packages } => commands::upgrade(&packages),
         Command::Sync => commands::sync(),
         Command::Uv { args } => commands::uv_passthrough(&args),
+        Command::New { name, template, github, public } => {
+            repo::new(&name, template.as_deref(), github.as_deref(), public)
+        }
+        Command::Fix { repo, dry_run, force } => repo::fix(repo.as_deref(), dry_run, force),
         Command::List => commands::list(),
         Command::Doctor { fix, yes, dry_run } => doctor::doctor(fix, yes, dry_run),
     }

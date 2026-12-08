@@ -34,6 +34,8 @@ cargo install --path .
 | `manimpm remove <pkg>...` | `uv remove` |
 | `manimpm clone <creator> <repo>` | `gh repo clone creator/repo` inside ManimProjects |
 | `manimpm clone <link>` | `git clone <link>` inside ManimProjects (`https://…`, `git@…`, `*.git`) |
+| `manimpm new <name> [--github <owner>] [--public] [--template <link\|creator/repo>]` | new repo from the template (default `ipitagorici/manimations-repo-template`) inside ManimProjects: fresh git history, standard applied, initial commit. `--github` also creates the remote (private unless `--public`) with `gh` and pushes |
+| `manimpm fix [repo] [--dry-run] [--force]` | brings an existing repo to the standard (see below) |
 | `manimpm python <version>` | `uv python pin`, updates `requires-python`, relocks, resyncs |
 | `manimpm upgrade [pkg]...` | `uv lock --upgrade[-package]` + `uv sync` |
 | `manimpm sync` | `uv sync` |
@@ -43,6 +45,18 @@ cargo install --path .
 | `manimpm doctor --fix [-y] [--dry-run]` | installs LaTeX with the OS package manager (asks first unless `-y`) |
 
 All commands except `init` work from anywhere inside `ManimProjects/` (including repo subfolders), or from its parent.
+
+## `manimpm fix`
+
+Run inside the repo (or pass its folder name). Start with `--dry-run` to see the plan. Needs a clean git tree unless `--force`.
+
+1. Moves the repo's own `pyproject.toml` dependencies into the shared env (`uv add`; `manim` and `custom-mobjects` skipped). If that fails nothing is deleted.
+2. Deletes repo-local `pyproject.toml`, `uv.lock`, `.python-version`, `.venv` (they make `uv run` ignore the shared venv).
+3. Moves the repo's `assets/` into `ManimProjects/assets/`. Identical files are merged; if a different file with the same name exists both are kept and the repo's `assets/` is not deleted.
+4. Creates `manim.cfg` or adds `assets_dir = ../assets` to it.
+5. Rewrites `"assets/imgs/x.png"` → `"imgs/x.png"` in `.py` files.
+
+Not automatic (warned): a repo-local `custom-mobjects/` (merge by hand), and optional/dev dependency groups from the old `pyproject.toml` (use `manimpm add`).
 
 ## LaTeX
 
